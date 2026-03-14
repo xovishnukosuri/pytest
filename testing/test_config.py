@@ -670,6 +670,22 @@ class TestParseIni:
         result = pytester.runpytest("--foo=1")
         result.stdout.fnmatch_lines("* no tests ran in *")
 
+    def test_known_args_namespace_no_duplicate_append_values(
+        self, pytester: Pytester
+    ) -> None:
+        """known_args_namespace must not contain duplicate values for append-type
+        options such as -W/--pythonwarnings.
+
+        The parser is called twice internally: once before plugins are loaded and
+        once after, to pick up options registered by those plugins.  The second
+        call previously re-used self.known_args_namespace as the argparse
+        namespace, causing append-type options to accumulate values twice.
+
+        Regression test for https://github.com/pytest-dev/pytest/issues/13484
+        """
+        config = pytester.parseconfig("-W", "error")
+        assert config.known_args_namespace.pythonwarnings == ["error"]
+
     def test_args_source_args(self, pytester: Pytester):
         config = pytester.parseconfig("--", "test_filename.py")
         assert config.args_source == Config.ArgsSource.ARGS

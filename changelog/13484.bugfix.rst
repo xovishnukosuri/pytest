@@ -1,0 +1,3 @@
+Fixed :confval:`Config.known_args_namespace` containing duplicate values for
+``append``-type options (such as ``-W``/``--pythonwarnings``) when pytest
+parsed the command line arguments twice during startup.

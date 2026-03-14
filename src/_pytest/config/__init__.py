@@ -1550,7 +1550,15 @@ class Config:
         # are going to be loaded.
         self.pluginmanager.consider_env()
 
-        self._parser.parse_known_args(args, namespace=self.known_args_namespace)
+        # Parse again to pick up options registered by plugins loaded above.
+        # Use a fresh namespace so that `append`-type options (e.g. -W) are not
+        # doubled: argparse appends to whatever list is already in the namespace,
+        # so re-using self.known_args_namespace would duplicate any values that
+        # were already parsed in the first call above.
+        _ns2 = self._parser.parse_known_args(args, namespace=copy.copy(self.option))
+        for _key, _val in vars(_ns2).items():
+            if not hasattr(self.known_args_namespace, _key):
+                setattr(self.known_args_namespace, _key, _val)
 
         self._validate_plugins()
         self._warn_about_skipped_plugins()
